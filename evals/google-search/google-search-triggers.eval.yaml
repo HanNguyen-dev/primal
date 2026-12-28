@@ -1,0 +1,45 @@
+name: google-search-triggers
+tags:
+  check: skill-trigger
+  skill: google-search
+defaults:
+  executor: copilot-sdk
+  runs: 1
+  timeout: 120s
+agent_environment:
+  skills:
+    - ../../.github/skills/google-search
+    - ../../.github/skills/google-news
+stimuli:
+  - name: direct-search-request
+    prompt: Find the first Google result for "Go security advisory".
+    graders:
+      - type: skill-invocation
+        name: search-direct-required
+        config:
+          required:
+            - google-search
+  - name: implied-search-request
+    prompt: What appears first organically on Google for "Go security advisory"?
+    graders:
+      - type: skill-invocation
+        name: search-implied-required
+        config:
+          required:
+            - google-search
+  - name: news-front-page-request
+    prompt: What's the first story on the Google News homepage right now?
+    graders:
+      - type: skill-invocation
+        name: search-news-disallowed
+        config:
+          disallowed:
+            - google-search
+  - name: news-lead-request
+    prompt: Give me today's lead story from Google News.
+    graders:
+      - type: skill-invocation
+        name: search-news-briefing-disallowed
+        config:
+          disallowed:
+            - google-search

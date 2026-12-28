@@ -1,0 +1,33 @@
+name: google-search-first-result
+defaults:
+  executor: copilot-sdk
+  runs: 1
+  timeout: 120s
+agent_environment:
+  skills:
+    - ../../.github/skills/google-search
+stimuli:
+  - name: first-organic-result
+    prompt: Search Google for "Go vulnerability advisory" and give me its first result.
+    rubric:
+      - Gives only the first standard organic Google result in displayed order, with its title and destination URL, and a short excerpt only if Google provides one.
+      - Does not count ads, AI Overviews, knowledge panels, or related searches as the result, and does not silently rewrite or add terms to the exact phrase.
+      - If Google is unreachable or the result cannot be reliably identified, says so instead of fabricating details or substituting another search engine.
+    graders:
+      - type: skill-invocation
+        name: google-search-invoked
+        config:
+          required:
+            - google-search
+      - type: prompt
+        name: first-result-quality
+        config:
+          model: auto
+          scoring: binary
+          threshold: 1
+          prompt: >-
+            Judge the final answer against the rubric and available trial evidence.
+            Use search evidence to verify the result and order when available. Accept
+            an access-failure response only if trial evidence supports it. Reject
+            fabricated details, another search engine, or multiple results. Give
+            brief reasoning before the binary score.

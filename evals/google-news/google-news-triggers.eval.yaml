@@ -1,0 +1,45 @@
+name: google-news-triggers
+tags:
+  check: skill-trigger
+  skill: google-news
+defaults:
+  executor: copilot-sdk
+  runs: 1
+  timeout: 120s
+agent_environment:
+  skills:
+    - ../../.github/skills/google-news
+    - ../../.github/skills/google-search
+stimuli:
+  - name: direct-news-request
+    prompt: Get the first story on the Google News front page.
+    graders:
+      - type: skill-invocation
+        name: news-direct-required
+        config:
+          required:
+            - google-news
+  - name: implied-news-request
+    prompt: What headline leads Google News right now?
+    graders:
+      - type: skill-invocation
+        name: news-implied-required
+        config:
+          required:
+            - google-news
+  - name: web-search-request
+    prompt: Find the first organic Google Search result for "Go security advisory".
+    graders:
+      - type: skill-invocation
+        name: news-search-disallowed
+        config:
+          disallowed:
+            - google-news
+  - name: google-result-request
+    prompt: What is Google's top organic web result for "Go security advisory"?
+    graders:
+      - type: skill-invocation
+        name: news-web-result-disallowed
+        config:
+          disallowed:
+            - google-news

@@ -1,0 +1,12 @@
+paths:
+  evals:
+    - evals
+  skills:
+    - .github/skills
+  results: vally-results
+  evalFilenames:
+    - eval.yaml
+    - eval.yml
+    - "*.eval.yaml"
+    - "*.eval.yml"
+    - "*.eval.json"

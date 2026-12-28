@@ -1,0 +1,33 @@
+name: google-news-front-page
+defaults:
+  executor: copilot-sdk
+  runs: 1
+  timeout: 120s
+agent_environment:
+  skills:
+    - ../../.github/skills/google-news
+stimuli:
+  - name: first-front-page-story
+    prompt: What is the first news story shown on Google News right now?
+    rubric:
+      - Identifies only the first story in the main Google News front-page feed, not a section heading, advertisement, or navigation link.
+      - Includes the headline, publisher, publication time, and destination URL, plus a short excerpt when available in the trial evidence.
+      - If Google News or the first story cannot be reliably accessed, says so instead of substituting another source or fabricating details.
+    graders:
+      - type: skill-invocation
+        name: google-news-invoked
+        config:
+          required:
+            - google-news
+      - type: prompt
+        name: front-page-story-quality
+        config:
+          model: auto
+          scoring: binary
+          threshold: 1
+          prompt: >-
+            Judge the final answer against the rubric and available trial evidence.
+            Use page evidence to verify that the answer reports the first main-feed
+            story when available. Accept an access-failure response only if trial
+            evidence supports it. Reject invented details or a different source.
+            Give brief reasoning before the binary score.
